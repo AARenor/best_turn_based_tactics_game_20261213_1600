@@ -1,5 +1,9 @@
 // Canvas rendering for the game
+// Renders the game board with grid, units, obstacles, and UI overlays
+// Handles all visual aspects: checkerboard grid, unit sprites, HP bars, movement/attack previews
+// Coordinates: canvas coordinate system scaled to game grid with center alignment
 
+export class Renderer {
 export class Renderer {
   constructor(ctx, width, height) {
     this.ctx = ctx;
