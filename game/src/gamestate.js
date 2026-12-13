@@ -1,4 +1,9 @@
 // Game state management and turn logic
+// Manages the game board state, unit positions, HP, and turn progression
+// Implements turn-based mechanics where blue and red teams alternate
+// Handles unit movement with pathfinding, attack validation, and damage application
+// Checks win conditions (all enemies defeated or turn limit reached)
+
 
 export class Unit {
   constructor(x, y, team, type) {
