@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tactical Grid Battle</title>
+<style>
+  html, body { 
+    margin: 0; 
+    padding: 0;
+    height: 100%; 
+    overflow: hidden; 
+    background: #1a1a2e;
+    font-family: Arial, sans-serif;
+    color: #eee;
+  }
+  #gameContainer {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  #status {
+    padding: 10px;
+    background: #0f0f1e;
+    border-bottom: 2px solid #0066cc;
+    font-size: 14px;
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  #gameArea {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+  #canvas {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    border: 3px solid #0066cc;
+    background: #2a2a3e;
+    image-rendering: pixelated;
+    touch-action: none;
+    cursor: crosshair;
+  }
+  #info {
+    padding: 8px 12px;
+    background: rgba(0,0,0,0.5);
+    border-radius: 4px;
+    font-size: 13px;
+  }
+</style>
+</head>
+<body>
+<div id="gameContainer">
+  <div id="status">
+    <span id="turnInfo">Turn: 1 | Blue's Turn</span>
+    <div id="info">Select unit to move or attack</div>
+  </div>
+  <div id="gameArea">
+    <canvas id="canvas" width="800" height="600"></canvas>
+  </div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
