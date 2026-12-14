@@ -1,96 +1,45 @@
-// Input handling for the game
+// Mouse and keyboard, turned into the handful of things a player can ask for: hover a tile, click a
+// tile, press the end-turn button, or press a key. The game decides what each one means.
 
-export class InputHandler {
-  constructor(canvas, gameState) {
-    this.canvas = canvas;
-    this.gameState = gameState;
-    this.cellSize = 0;
-    this.boardX = 0;
-    this.boardY = 0;
-    
-    this.canvas.addEventListener('click', (e) => this.onCanvasClick(e));
-    this.canvas.addEventListener('mousemove', (e) => this.onCanvasMouseMove(e));
-    document.addEventListener('keydown', (e) => this.onKeyDown(e));
-  }
+import { BOARD_X, BOARD_Y, CANVAS_HEIGHT, CANVAS_WIDTH, COLS, END_BUTTON, ROWS, TILE } from './config.js';
 
-  updateBoardOffset(cellSize, boardX, boardY) {
-    this.cellSize = cellSize;
-    this.boardX = boardX;
-    this.boardY = boardY;
-  }
+const KEYS_HANDLED = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'Enter', 'Tab', 'Escape']);
 
-  getGridCoords(e) {
-    const rect = this.canvas.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    
-    // Scale to canvas coordinates
-    const scaleX = this.canvas.width / rect.width;
-    const scaleY = this.canvas.height / rect.height;
-    
-    const boardX = (x * scaleX - this.boardX) / this.cellSize;
-    const boardY = (y * scaleY - this.boardY) / this.cellSize;
-    
+function inside(point, box) {
+  return point.x >= box.x && point.x < box.x + box.width && point.y >= box.y && point.y < box.y + box.height;
+}
+
+/** Wire the canvas and the keyboard to `handlers`: hover(tile), tile(x, y), endTurn(), key(name, shift). */
+export function createInput(canvas, handlers) {
+  const toCanvas = (event) => {
+    const rect = canvas.getBoundingClientRect();
     return {
-      x: Math.floor(boardX),
-      y: Math.floor(boardY)
+      x: ((event.clientX - rect.left) * CANVAS_WIDTH) / rect.width,
+      y: ((event.clientY - rect.top) * CANVAS_HEIGHT) / rect.height,
     };
-  }
+  };
+  const tileAt = (point) => {
+    const col = Math.floor((point.x - BOARD_X) / TILE);
+    const row = Math.floor((point.y - BOARD_Y) / TILE);
+    if (point.x < BOARD_X || point.y < BOARD_Y || col < 0 || row < 0 || col >= COLS || row >= ROWS) return null;
+    return { x: col, y: row };
+  };
 
-  onCanvasClick(e) {
-    const coords = this.getGridCoords(e);
-    
-    // Check if click is within board bounds
-    if (coords.x < 0 || coords.x >= this.gameState.boardWidth ||
-        coords.y < 0 || coords.y >= this.gameState.boardHeight) {
+  canvas.addEventListener('pointermove', (event) => {
+    handlers.hover(tileAt(toCanvas(event)));
+  });
+  canvas.addEventListener('pointerleave', () => handlers.hover(null));
+  canvas.addEventListener('pointerdown', (event) => {
+    const point = toCanvas(event);
+    if (inside(point, END_BUTTON)) {
+      handlers.endTurn();
       return;
     }
-
-    // Check if clicking on a valid move
-    if (this.gameState.selectedUnit && this.gameState.validMoves.some(m => m.x === coords.x && m.y === coords.y)) {
-      this.gameState.moveSelectedUnit(coords.x, coords.y);
-      return;
-    }
-
-    // Check if clicking on a valid attack
-    if (this.gameState.selectedUnit && this.gameState.validAttacks.length > 0) {
-      const target = this.gameState.validAttacks.find(u => u.x === coords.x && u.y === coords.y);
-      if (target) {
-        this.gameState.attackWithSelectedUnit(target);
-        return;
-      }
-    }
-
-    // Try to select a unit
-    if (this.gameState.selectedUnit && this.gameState.selectedUnit.x === coords.x && 
-        this.gameState.selectedUnit.y === coords.y) {
-      this.gameState.selectedUnit = null;
-      this.gameState.validMoves = [];
-      this.gameState.validAttacks = [];
-    } else {
-      this.gameState.selectUnit(coords.x, coords.y);
-    }
-  }
-
-  onCanvasMouseMove(e) {
-    // Could be used for hover effects in the future
-  }
-
-  onKeyDown(e) {
-    switch(e.key) {
-      case 'Enter':
-      case ' ':
-        this.gameState.endTurn();
-        break;
-      case 'r':
-      case 'R':
-        this.gameState.restart();
-        break;
-      case 'Escape':
-        this.gameState.selectedUnit = null;
-        this.gameState.validMoves = [];
-        this.gameState.validAttacks = [];
-        break;
-    }
-  }
+    const tile = tileAt(point);
+    if (tile) handlers.tile(tile.x, tile.y);
+  });
+  window.addEventListener('keydown', (event) => {
+    if (KEYS_HANDLED.has(event.key)) event.preventDefault();
+    handlers.key(event.key, event.shiftKey);
+  });
 }

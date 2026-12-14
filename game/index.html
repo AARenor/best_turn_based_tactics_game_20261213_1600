@@ -3,68 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tactical Grid Battle</title>
+<link rel="icon" href="data:,">
+<title>Ashfall Causeway: a turn-based tactics battle</title>
 <style>
-  html, body { 
-    margin: 0; 
-    padding: 0;
-    height: 100%; 
-    overflow: hidden; 
-    background: #1a1a2e;
-    font-family: Arial, sans-serif;
-    color: #eee;
-  }
-  #gameContainer {
-    position: fixed;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-  }
-  #status {
-    padding: 10px;
-    background: #0f0f1e;
-    border-bottom: 2px solid #0066cc;
-    font-size: 14px;
-    min-height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  #gameArea {
-    flex: 1;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
-  }
-  #canvas {
+  html, body { margin: 0; height: 100%; background: #0a0d13; }
+  body { display: grid; place-items: center; overflow: hidden; }
+  #game {
     display: block;
-    max-width: 100%;
-    max-height: 100%;
-    border: 3px solid #0066cc;
-    background: #2a2a3e;
-    image-rendering: pixelated;
+    width: min(100vw, calc(100vh * 1.6));
+    height: auto;
+    aspect-ratio: 1024 / 640;
     touch-action: none;
-    cursor: crosshair;
+    cursor: pointer;
   }
-  #info {
-    padding: 8px 12px;
-    background: rgba(0,0,0,0.5);
-    border-radius: 4px;
-    font-size: 13px;
-  }
+  /* Read aloud, never shown: the status line screen readers announce. */
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
 </head>
 <body>
-<div id="gameContainer">
-  <div id="status">
-    <span id="turnInfo">Turn: 1 | Blue's Turn</span>
-    <div id="info">Select unit to move or attack</div>
-  </div>
-  <div id="gameArea">
-    <canvas id="canvas" width="800" height="600"></canvas>
-  </div>
-</div>
+<canvas id="game" aria-label="Ashfall Causeway: a turn-based battle on a grid. Move your three units, attack the Hollow Crown's five, and hold the causeway."></canvas>
+<p id="status" role="status" aria-live="polite"></p>
 <script type="module" src="./src/main.js"></script>
 </body>
 </html>

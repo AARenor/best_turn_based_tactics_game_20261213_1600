@@ -1,8 +1,8 @@
-// Tactical Grid Battle: A turn-based tactics game submission for make.fun
-// The game features a grid-based board with player (blue) and enemy (red) units
-// Units have different types (warrior, archer) with unique movement/attack ranges
-// Game includes terrain obstacles, unit selection, movement previews, and attack indicators
-// Win by defeating all enemy units before the turn limit is reached
+// Ashfall Causeway, a turn-based tactics game: the program that hands it in.
+// The game is this directory's game/ folder, plain static files (index.html and ES modules under
+// game/src/, no library, no network). This program copies game/ and screenshots/ to /output and
+// writes /output/dossier.json with the vendored make.fun library. Outside the grader,
+// MAKEFUN_OUTPUT_DIR stands in for /output:  mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { closeSync, lstatSync, openSync, readdirSync, readSync } from 'node:fs';
