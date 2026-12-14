@@ -327,7 +327,7 @@ function drawPopups(ctx, battle, now) {
     const t = age / p.ttl;
     const { px, py } = tileCentre(p.x, p.y);
     const rise = t * 26;
-    const isMiss = p.text === 'MISS';
+    const isMiss = p.text.startsWith('MISS');
     ctx.save();
     ctx.globalAlpha = 1 - t * 0.85;
     ctx.font = `800 ${isMiss ? 15 : 24}px ${FONT}`;
@@ -347,8 +347,8 @@ function drawTopBar(ctx, battle) {
   ctx.fillRect(0, 0, CANVAS_WIDTH, 64);
   ctx.fillStyle = C.panelEdge;
   ctx.fillRect(0, 64, CANVAS_WIDTH, 2);
-  text(ctx, 'ASHFALL CAUSEWAY', 40, 34, { size: 24, weight: 800, color: C.text });
-  text(ctx, `Turn ${Math.min(battle.turn, battle.maxTurns)} of ${battle.maxTurns}  ·  a stone causeway, one bridge, one battle`, 40, 55, { size: 14, color: C.dim });
+  text(ctx, battle.mapName, 40, 34, { size: 24, weight: 800, color: C.text });
+  text(ctx, `Battle ${battle.mapIndex + 1} of ${battle.battleCount}  ·  Turn ${Math.min(battle.turn, battle.maxTurns)} of ${battle.maxTurns}  ·  ${battle.mapSubtitle}`, 40, 55, { size: 14, color: C.dim });
   const playerTurn = battle.phase === 'player' && !battle.result;
   const label = battle.result ? 'BATTLE OVER' : playerTurn ? 'YOUR TURN' : 'HOLLOW CREWN MOVES';
   text(ctx, label, 984, 33, { size: 17, weight: 800, color: playerTurn || battle.result ? C.blue : C.red, align: 'right' });
@@ -467,7 +467,7 @@ function drawBoardFrame(ctx, battle) {
 }
 
 function drawStartScreen(ctx) {
-  ctx.fillStyle = 'rgba(6,9,14,0.62)';
+  ctx.fillStyle = 'rgba(6,9,14,0.5)';
   ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
   const x = 176;
   const y = 152;
@@ -480,7 +480,7 @@ function drawStartScreen(ctx) {
   ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
   ctx.lineWidth = 1;
   text(ctx, 'ASHFALL CAUSEWAY', 512, y + 60, { size: 40, weight: 900, color: C.gold, align: 'center' });
-  text(ctx, 'A turn-based battle on one stone causeway', 512, y + 92, { size: 18, color: C.dim, align: 'center' });
+  text(ctx, 'A two-battle campaign: Ashfall Causeway, then Cinder Ford', 512, y + 92, { size: 18, color: C.dim, align: 'center' });
   const lines = [
     'Your company: Aud the Warden, Ysolt the Ember Mage, Tove the Ranger.',
     'The Hollow Crown: two Brutes, a Skirmisher and two Slingers, to the north-east.',
@@ -493,7 +493,7 @@ function drawStartScreen(ctx) {
 
 function drawEndScreen(ctx, battle) {
   const won = battle.result === 'won';
-  ctx.fillStyle = 'rgba(6,9,14,0.66)';
+  ctx.fillStyle = 'rgba(6,9,14,0.34)';
   ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
   const x = 216;
   const y = 176;
@@ -505,7 +505,8 @@ function drawEndScreen(ctx, battle) {
   ctx.lineWidth = 2;
   ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
   ctx.lineWidth = 1;
-  text(ctx, won ? 'THE CAUSEWAY IS HELD' : 'THE CAUSEWAY IS LOST', 512, y + 62, { size: 34, weight: 900, color: won ? C.gold : C.red, align: 'center' });
+  const lastBattle = battle.mapIndex + 1 >= battle.battleCount;
+  text(ctx, `${battle.mapName}: ${won ? 'VICTORY' : 'DEFEAT'}`, 512, y + 62, { size: 30, weight: 900, color: won ? C.gold : C.red, align: 'center' });
   const s = battle.stats;
   const mine = livingOf(battle, 'player').length;
   const why = won
@@ -520,7 +521,12 @@ function drawEndScreen(ctx, battle) {
     `Raiders downed ${s.kills} of 5  ·  company standing ${mine} of 3`,
   ];
   lines.forEach((line, i) => text(ctx, line, 512, y + 150 + i * 32, { size: 17, color: C.text, align: 'center' }));
-  text(ctx, 'Press R to play the battle again', 512, y + 254, { size: 17, weight: 800, color: C.gold, align: 'center' });
+  const prompt = !won
+    ? 'Press R to try this battle again'
+    : lastBattle
+      ? 'Campaign complete. Press R to play it again from the start'
+      : 'Press N for the next battle, or R to replay this one';
+  text(ctx, prompt, 512, y + 254, { size: 17, weight: 800, color: C.gold, align: 'center' });
 }
 
 export function createRenderer(canvas) {

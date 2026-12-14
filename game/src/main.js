@@ -3,7 +3,7 @@
 // ?shot=start|play|end (with &seed=N) stages that scene instead of running the loop, paints it, and
 // sets window.__shotReady for a screenshot.
 
-import { COLS, ENEMY_STEP_MS, ROWS } from './config.js';
+import { BATTLES, COLS, ENEMY_STEP_MS, ROWS } from './config.js';
 import { createBattle, attack, beginPlayerPhase, endPlayerPhase, enemyStep, moveUnit, unitById, waitUnit } from './state.js';
 import { bestTileFor, forecast, inRange, livingOf, reachableTiles, terrainAt, unitAt } from './rules.js';
 import { planEnemy } from './ai.js';
@@ -16,11 +16,15 @@ const shot = params.get('shot');
 const seedParam = Number.parseInt(params.get('seed') ?? '', 10);
 const seed = Number.isInteger(seedParam) ? seedParam : Math.floor(Math.random() * 4294967296);
 
+// ?map=2 opens the second battle directly (1 is the first).
+const mapParam = Number.parseInt(params.get('map') ?? '', 10);
+const firstMap = Number.isInteger(mapParam) ? Math.max(0, Math.min(BATTLES.length - 1, mapParam - 1)) : 0;
+
 const canvas = document.getElementById('game');
 const status = document.getElementById('status');
 const renderer = createRenderer(canvas);
 
-let battle = createBattle(seed);
+let battle = createBattle(seed + firstMap * 101, firstMap);
 const ui = {
   selectedId: null,
   hover: null,
@@ -162,14 +166,21 @@ function onTile(x, y) {
   ui.selectedId = null;
 }
 
-function restart() {
-  battle = createBattle(seed);
+/** Start battle `mapIndex` of the campaign afresh, on the same seed so a replay rolls the same dice. */
+function startBattle(mapIndex) {
+  battle = createBattle(seed + mapIndex * 101, mapIndex);
   ui.selectedId = null;
   ui.hover = null;
   ui.screen = 'play';
   ui.autoEndAt = null;
   ui.nextEnemyAt = 0;
   battle.banner = 'Turn 1: your company acts';
+}
+
+/** After a result: next battle on a win, the same battle on a loss, the first again when the campaign is done. */
+function continueAfterResult() {
+  if (battle.result === 'won' && battle.mapIndex + 1 < battle.battleCount) startBattle(battle.mapIndex + 1);
+  else startBattle(battle.result === 'won' ? 0 : battle.mapIndex);
 }
 
 function moveCursor(dx, dy) {
@@ -195,7 +206,7 @@ createInput(canvas, {
       return;
     }
     if (battle.result) {
-      restart();
+      continueAfterResult();
       return;
     }
     onTile(x, y);
@@ -213,7 +224,11 @@ createInput(canvas, {
       return;
     }
     if (name === 'r' || name === 'R') {
-      if (battle.result) restart();
+      if (battle.result) startBattle(battle.result === 'won' && battle.mapIndex + 1 >= battle.battleCount ? 0 : battle.mapIndex);
+      return;
+    }
+    if ((name === 'n' || name === 'N') && battle.result === 'won' && battle.mapIndex + 1 < battle.battleCount) {
+      startBattle(battle.mapIndex + 1);
       return;
     }
     if (battle.result) return;

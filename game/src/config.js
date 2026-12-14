@@ -52,11 +52,11 @@ export const CLASSES = {
   },
   ranger: {
     label: 'Ranger', side: 'player', hp: 11, atk: 5, def: 1, mov: 5, range: [2, 3], splash: false,
-    ability: 'Longbow, 2-3 tiles. Its hit marks the target: the next blow does +2.',
+    ability: 'Longbow, 2-3 tiles. Marks its target: next blow +2.',
   },
   mage: {
     label: 'Ember Mage', side: 'player', hp: 10, atk: 6, def: 0, mov: 3, range: [2, 2], splash: true,
-    ability: 'Ember burst: hits its target, and enemies beside it for half.',
+    ability: 'Ember burst: half damage to enemies beside the target.',
   },
   brute: {
     label: 'Brute', side: 'enemy', hp: 13, atk: 5, def: 2, mov: 3, range: [1, 1], splash: false,
@@ -73,32 +73,62 @@ export const CLASSES = {
 };
 
 /**
- * The causeway map, one string per row, one character per tile (see TERRAIN for the codes).
- * West is the player's side (bottom left), east and north the Hollow Crown's (top right).
+ * The battles of the campaign, in order. Each map is one string per row, one character per tile
+ * (see TERRAIN for the codes), with both sides' starting units. The company starts in the west.
  */
-export const MAP_ROWS = [
-  '..ff..~~..',
-  '.f..h.~~..',
-  '..h..#....',
-  '..f...#.f.',
-  '....ff....',
-  '.#.....h..',
-  '..ff..~...',
-  '....~~..f.',
-];
-
-export const PLAYER_START = [
-  { cls: 'warden', name: 'Aud', x: 0, y: 5 },
-  { cls: 'mage', name: 'Ysolt', x: 1, y: 6 },
-  { cls: 'ranger', name: 'Tove', x: 0, y: 7 },
-];
-
-export const ENEMY_START = [
-  { cls: 'brute', name: 'Brute I', x: 9, y: 0 },
-  { cls: 'skirmisher', name: 'Skirmisher', x: 8, y: 0 },
-  { cls: 'slinger', name: 'Slinger I', x: 8, y: 1 },
-  { cls: 'brute', name: 'Brute II', x: 9, y: 2 },
-  { cls: 'slinger', name: 'Slinger II', x: 6, y: 2 },
+export const BATTLES = [
+  {
+    name: 'ASHFALL CAUSEWAY',
+    subtitle: 'a stone causeway, one bridge, one battle',
+    rows: [
+      '..ff..~~..',
+      '.f..h.~~..',
+      '..h..#....',
+      '..f...#.f.',
+      '....ff....',
+      '.#.....h..',
+      '..ff..~...',
+      '....~~..f.',
+    ],
+    player: [
+      { cls: 'warden', name: 'Aud', x: 0, y: 5 },
+      { cls: 'mage', name: 'Ysolt', x: 1, y: 6 },
+      { cls: 'ranger', name: 'Tove', x: 0, y: 7 },
+    ],
+    enemy: [
+      { cls: 'brute', name: 'Brute I', x: 9, y: 0 },
+      { cls: 'skirmisher', name: 'Skirmisher', x: 8, y: 0 },
+      { cls: 'slinger', name: 'Slinger I', x: 8, y: 1 },
+      { cls: 'brute', name: 'Brute II', x: 9, y: 2 },
+      { cls: 'slinger', name: 'Slinger II', x: 6, y: 2 },
+    ],
+  },
+  {
+    name: 'CINDER FORD',
+    subtitle: 'a river, two fords, and raiders on the far bank',
+    rows: [
+      '..f..~.f..',
+      '.h...~....',
+      '..#..~...#',
+      '.....f..h.',
+      '.f...~....',
+      '..f......f',
+      '.h...~....',
+      '.....~.f..',
+    ],
+    player: [
+      { cls: 'warden', name: 'Aud', x: 1, y: 3 },
+      { cls: 'mage', name: 'Ysolt', x: 0, y: 4 },
+      { cls: 'ranger', name: 'Tove', x: 0, y: 2 },
+    ],
+    enemy: [
+      { cls: 'brute', name: 'Brute', x: 9, y: 3 },
+      { cls: 'skirmisher', name: 'Reaver I', x: 8, y: 2 },
+      { cls: 'skirmisher', name: 'Reaver II', x: 8, y: 5 },
+      { cls: 'slinger', name: 'Slinger I', x: 9, y: 4 },
+      { cls: 'slinger', name: 'Slinger II', x: 9, y: 6 },
+    ],
+  },
 ];
 
 export const BEST_KEY = 'ashfall-causeway-best-turn';

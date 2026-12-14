@@ -2,18 +2,23 @@
 // causeway is held or lost. Commands change the battle in place and return what happened, so the
 // renderer can show it and the autopilot in shots.js can drive the same rules.
 
-import { CLASSES, COLS, ENEMY_START, MAP_ROWS, MAX_TURNS, PLAYER_START, POPUP_MS, ROWS } from './config.js';
+import { BATTLES, CLASSES, COLS, MAX_TURNS, POPUP_MS, ROWS } from './config.js';
 import { createRandom } from './rng.js';
 import { adjacentFoes, inRange, livingOf, strike } from './rules.js';
 
-export function createBattle(seed) {
-  const tiles = MAP_ROWS.map((row) => row.split(''));
+export function createBattle(seed, mapIndex = 0) {
+  const map = BATTLES[mapIndex];
+  const tiles = map.rows.map((row) => row.split(''));
   const units = [];
   let id = 0;
-  for (const spec of PLAYER_START) units.push(makeUnit(id++, spec, 'player'));
-  for (const spec of ENEMY_START) units.push(makeUnit(id++, spec, 'enemy'));
+  for (const spec of map.player) units.push(makeUnit(id++, spec, 'player'));
+  for (const spec of map.enemy) units.push(makeUnit(id++, spec, 'enemy'));
   return {
     seed,
+    mapIndex,
+    mapName: map.name,
+    mapSubtitle: map.subtitle,
+    battleCount: BATTLES.length,
     rng: createRandom(seed),
     cols: COLS,
     rows: ROWS,
@@ -26,7 +31,7 @@ export function createBattle(seed) {
     clock: 0,
     enemyQueue: [],
     popups: [],
-    log: [`Hold the causeway: defeat the Hollow Crown by turn ${MAX_TURNS}.`],
+    log: [`${map.name}: defeat the Hollow Crown by turn ${MAX_TURNS}.`],
     banner: 'Turn 1: your company moves first',
     stats: { hits: 0, misses: 0, kills: 0, lost: 0, damage: 0 },
   };
@@ -139,10 +144,11 @@ function swing(battle, source, target, scale, events) {
     }
   } else {
     battle.stats.misses += 1;
-    const evade = s.terrain.evade ? `, ${s.terrain.evade}% evade on ${s.terrain.name.toLowerCase()}` : `, ${s.terrain.name.toLowerCase()} gives no cover`;
-    const reason = `MISS: ${s.hit}% to hit${evade}`;
-    popup(battle, target.x, target.y, 'MISS', '#c9d3e6');
-    note(battle, `${who} misses ${target.name} (${s.hit}% to hit)`);
+    // Say why: the chance it had, and the cover that cut it down (or the lack of any).
+    const cover = s.terrain.evade ? `${s.terrain.name.toLowerCase()} ${s.terrain.evade}% evade` : 'open ground';
+    const reason = `${s.hit}%, ${cover}`;
+    popup(battle, target.x, target.y, `MISS ${s.hit}%`, '#c9d3e6');
+    note(battle, `${who} misses ${target.name} (${reason})`);
     events.push({ type: 'miss', target, reason });
   }
 }
