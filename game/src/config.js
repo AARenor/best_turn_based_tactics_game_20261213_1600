@@ -129,6 +129,32 @@ export const BATTLES = [
       { cls: 'slinger', name: 'Slinger II', x: 9, y: 6 },
     ],
   },
+  {
+    name: 'SHADOWVALE',
+    subtitle: 'a narrow valley where numbers mean little',
+    rows: [
+      '........h#',
+      '.f.f.f....',
+      '..f#..f#..',
+      '.....#....',
+      '....#...#.',
+      '..f#..f#..',
+      '.f.f.f...h',
+      '.........#',
+    ],
+    player: [
+      { cls: 'ranger', name: 'Tove', x: 2, y: 3 },
+      { cls: 'mage', name: 'Ysolt', x: 2, y: 4 },
+      { cls: 'warden', name: 'Aud', x: 1, y: 4 },
+    ],
+    enemy: [
+      { cls: 'skirmisher', name: 'Scout I', x: 7, y: 2 },
+      { cls: 'slinger', name: 'Archer I', x: 8, y: 3 },
+      { cls: 'brute', name: 'Warlord', x: 7, y: 4 },
+      { cls: 'slinger', name: 'Archer II', x: 8, y: 5 },
+      { cls: 'skirmisher', name: 'Scout II', x: 7, y: 6 },
+    ],
+  },
 ];
 
 export const BEST_KEY = 'ashfall-causeway-best-turn';
