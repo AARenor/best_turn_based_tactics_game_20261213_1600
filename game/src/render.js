@@ -151,8 +151,14 @@ function drawBoard(ctx, battle, ui) {
         if (!inBounds(x, y) || !terrainAt(battle, x, y).passable) continue;
         const r = tileRect(x, y);
         const foe = unitAt(battle, x, y);
-        ctx.fillStyle = foe && foe.side === 'enemy' ? 'rgba(239,91,75,0.42)' : 'rgba(239,91,75,0.2)';
-        ctx.fillRect(r.x + 2, r.y + 2, r.size - 4, r.size - 4);
+        const hitsFoe = Boolean(foe && foe.side === 'enemy');
+        // Range is an outline with a faint wash, so the terrain stays readable under it.
+        ctx.fillStyle = hitsFoe ? 'rgba(239,91,75,0.38)' : 'rgba(239,91,75,0.07)';
+        ctx.fillRect(r.x + 1, r.y + 1, r.size - 2, r.size - 2);
+        ctx.strokeStyle = hitsFoe ? 'rgba(255,120,100,0.95)' : 'rgba(255,110,90,0.75)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(r.x + 5, r.y + 5, r.size - 10, r.size - 10);
+        ctx.lineWidth = 1;
       }
     }
   }
@@ -161,11 +167,11 @@ function drawBoard(ctx, battle, ui) {
       const [x, y] = k.split(',').map(Number);
       if (x === ui.selected.x && y === ui.selected.y) continue;
       const r = tileRect(x, y);
-      ctx.fillStyle = 'rgba(78,168,255,0.30)';
-      ctx.fillRect(r.x + 2, r.y + 2, r.size - 4, r.size - 4);
-      ctx.strokeStyle = 'rgba(150,210,255,0.8)';
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(r.x + 3, r.y + 3, r.size - 6, r.size - 6);
+      ctx.fillStyle = 'rgba(90,175,255,0.2)';
+      ctx.fillRect(r.x + 1, r.y + 1, r.size - 2, r.size - 2);
+      ctx.strokeStyle = 'rgba(170,225,255,0.95)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(r.x + 2, r.y + 2, r.size - 4, r.size - 4);
       ctx.lineWidth = 1;
     }
   }
